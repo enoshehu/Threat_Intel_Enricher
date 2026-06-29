@@ -1,0 +1,15 @@
+# Suspicious IPs found in network logs
+203.0.113.66
+198.51.100.10
+10.0.0.99
+45.33.32.156
+192.168.1.50
+
+# Domains from DNS queries
+evil-c2-server.com
+suspicious-download.xyz
+google.com
+
+# File hashes from endpoint scans
+d41d8cd98f00b204e9800998ecf8427e
+e99a18c428cb38d5f260853678922e03

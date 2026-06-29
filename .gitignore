@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Generated at runtime — regenerated on every run
+enrichment_report.json
+
+# macOS
+.DS_Store
