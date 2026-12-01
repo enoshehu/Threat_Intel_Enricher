@@ -1,11 +1,17 @@
-# Python
 __pycache__/
 *.py[cod]
+*.egg-info/
 .venv/
 venv/
+build/
+dist/
 
-# Generated at runtime — regenerated on every run
+# Local output and API cache
+*.report.json
 enrichment_report.json
+.ioc-cache.json
 
-# macOS
+# Secrets
+.env
+
 .DS_Store

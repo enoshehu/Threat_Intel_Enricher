@@ -1,0 +1,289 @@
+{
+  "_comment": "Sample API responses for --demo mode. Shapes follow the real AbuseIPDB v2, VirusTotal v3 and OTX v1 responses; the values are invented. Addresses use RFC 5737 documentation ranges and domains use reserved RFC 2606 names, so no real infrastructure is labelled malicious. The EICAR and empty-file hashes are real, well-known test values.",
+  "abuseipdb": {
+    "203.0.113.66": {
+      "data": {
+        "ipAddress": "203.0.113.66",
+        "isPublic": true,
+        "abuseConfidenceScore": 100,
+        "totalReports": 342,
+        "countryCode": "NL",
+        "isp": "Example Hosting B.V.",
+        "usageType": "Data Center/Web Hosting/Transit",
+        "lastReportedAt": "2026-11-28T09:14:00+00:00"
+      }
+    },
+    "198.51.100.10": {
+      "data": {
+        "ipAddress": "198.51.100.10",
+        "isPublic": true,
+        "abuseConfidenceScore": 78,
+        "totalReports": 89,
+        "countryCode": "US",
+        "isp": "Example Cloud LLC",
+        "usageType": "Data Center/Web Hosting/Transit",
+        "lastReportedAt": "2026-11-28T09:14:00+00:00"
+      }
+    },
+    "192.0.2.45": {
+      "data": {
+        "ipAddress": "192.0.2.45",
+        "isPublic": true,
+        "abuseConfidenceScore": 34,
+        "totalReports": 15,
+        "countryCode": "DE",
+        "isp": "Example Telecom",
+        "usageType": "Fixed Line ISP",
+        "lastReportedAt": "2026-11-28T09:14:00+00:00"
+      }
+    },
+    "2001:db8::bad": {
+      "data": {
+        "ipAddress": "2001:db8::bad",
+        "isPublic": true,
+        "abuseConfidenceScore": 61,
+        "totalReports": 22,
+        "countryCode": "SG",
+        "isp": "Example VPS",
+        "usageType": "Data Center/Web Hosting/Transit",
+        "lastReportedAt": "2026-11-28T09:14:00+00:00"
+      }
+    }
+  },
+  "virustotal": {
+    "203.0.113.66": {
+      "data": {
+        "attributes": {
+          "last_analysis_stats": {
+            "malicious": 14,
+            "suspicious": 3,
+            "harmless": 55,
+            "undetected": 22,
+            "timeout": 0
+          }
+        }
+      }
+    },
+    "198.51.100.10": {
+      "data": {
+        "attributes": {
+          "last_analysis_stats": {
+            "malicious": 2,
+            "suspicious": 1,
+            "harmless": 60,
+            "undetected": 31,
+            "timeout": 0
+          }
+        }
+      }
+    },
+    "192.0.2.45": {
+      "data": {
+        "attributes": {
+          "last_analysis_stats": {
+            "malicious": 0,
+            "suspicious": 0,
+            "harmless": 62,
+            "undetected": 32,
+            "timeout": 0
+          }
+        }
+      }
+    },
+    "c2-panel.example": {
+      "data": {
+        "attributes": {
+          "last_analysis_stats": {
+            "malicious": 12,
+            "suspicious": 4,
+            "harmless": 40,
+            "undetected": 38,
+            "timeout": 0
+          }
+        }
+      }
+    },
+    "invoice-portal.test": {
+      "data": {
+        "attributes": {
+          "last_analysis_stats": {
+            "malicious": 3,
+            "suspicious": 2,
+            "harmless": 58,
+            "undetected": 31,
+            "timeout": 0
+          }
+        }
+      }
+    },
+    "www.wikipedia.org": {
+      "data": {
+        "attributes": {
+          "last_analysis_stats": {
+            "malicious": 0,
+            "suspicious": 0,
+            "harmless": 67,
+            "undetected": 27,
+            "timeout": 0
+          }
+        }
+      }
+    },
+    "http://invoice-portal.test/login.php": {
+      "data": {
+        "attributes": {
+          "last_analysis_stats": {
+            "malicious": 9,
+            "suspicious": 2,
+            "harmless": 60,
+            "undetected": 23,
+            "timeout": 0
+          }
+        }
+      }
+    },
+    "44d88612fea8a8f36de82e1278abb02f": {
+      "data": {
+        "attributes": {
+          "last_analysis_stats": {
+            "malicious": 62,
+            "suspicious": 0,
+            "harmless": 0,
+            "undetected": 9,
+            "timeout": 0
+          },
+          "popular_threat_classification": {
+            "suggested_threat_label": "eicar/test"
+          }
+        }
+      }
+    },
+    "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f": {
+      "data": {
+        "attributes": {
+          "last_analysis_stats": {
+            "malicious": 62,
+            "suspicious": 0,
+            "harmless": 0,
+            "undetected": 9,
+            "timeout": 0
+          },
+          "popular_threat_classification": {
+            "suggested_threat_label": "eicar/test"
+          }
+        }
+      }
+    },
+    "d41d8cd98f00b204e9800998ecf8427e": {
+      "data": {
+        "attributes": {
+          "last_analysis_stats": {
+            "malicious": 0,
+            "suspicious": 0,
+            "harmless": 0,
+            "undetected": 74,
+            "timeout": 0
+          }
+        }
+      }
+    }
+  },
+  "otx": {
+    "203.0.113.66": {
+      "pulse_info": {
+        "count": 7,
+        "pulses": [
+          {
+            "tags": [
+              "cobalt-strike",
+              "c2",
+              "botnet"
+            ]
+          }
+        ]
+      }
+    },
+    "198.51.100.10": {
+      "pulse_info": {
+        "count": 0,
+        "pulses": []
+      }
+    },
+    "192.0.2.45": {
+      "pulse_info": {
+        "count": 1,
+        "pulses": [
+          {
+            "tags": [
+              "scanner"
+            ]
+          }
+        ]
+      }
+    },
+    "c2-panel.example": {
+      "pulse_info": {
+        "count": 12,
+        "pulses": [
+          {
+            "tags": [
+              "c2",
+              "phishing",
+              "qakbot"
+            ]
+          }
+        ]
+      }
+    },
+    "invoice-portal.test": {
+      "pulse_info": {
+        "count": 2,
+        "pulses": [
+          {
+            "tags": [
+              "phishing"
+            ]
+          }
+        ]
+      }
+    },
+    "http://invoice-portal.test/login.php": {
+      "pulse_info": {
+        "count": 4,
+        "pulses": [
+          {
+            "tags": [
+              "phishing",
+              "credential-harvesting"
+            ]
+          }
+        ]
+      }
+    },
+    "www.wikipedia.org": {
+      "pulse_info": {
+        "count": 0,
+        "pulses": []
+      }
+    },
+    "44d88612fea8a8f36de82e1278abb02f": {
+      "pulse_info": {
+        "count": 3,
+        "pulses": [
+          {
+            "tags": [
+              "eicar",
+              "test-file"
+            ]
+          }
+        ]
+      }
+    },
+    "d41d8cd98f00b204e9800998ecf8427e": {
+      "pulse_info": {
+        "count": 0,
+        "pulses": []
+      }
+    }
+  }
+}

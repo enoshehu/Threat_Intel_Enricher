@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ioc-enricher"
+version = "1.0.0"
+description = "Enrich IPs, domains, URLs and file hashes with AbuseIPDB, VirusTotal and OTX, then rank them by risk."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Enea Shehu" }]
+dependencies = []
+keywords = ["threat-intelligence", "soc", "ioc", "virustotal", "abuseipdb", "otx", "triage"]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.6,<1"]
+
+[project.scripts]
+ioc-enrich = "ioc_enricher.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ioc_enricher = ["demo_responses.json"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
