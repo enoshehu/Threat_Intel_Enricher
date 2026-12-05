@@ -16,3 +16,6 @@ report.*
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Raw evaluation feeds (large, change daily)
+data/eval/raw/

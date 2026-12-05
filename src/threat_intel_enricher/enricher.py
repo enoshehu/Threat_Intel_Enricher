@@ -38,8 +38,9 @@ class EnrichmentResult:
 
 class Enricher:
     def __init__(self, sources: list[Source], cache: Cache | None = None,
-                 workers: int = 8) -> None:
+                 workers: int = 8, config: scoring.ScoringConfig | None = None) -> None:
         self.sources = sources
+        self.config = config or scoring.ScoringConfig()
         self.cache = cache
         self.workers = workers
 
@@ -83,7 +84,7 @@ class Enricher:
         for res in results:
             if res.status:
                 continue
-            verdict = scoring.score(list(res.sources.values()))
+            verdict = scoring.score(list(res.sources.values()), res.ioc.type, self.config)
             if verdict is not None:
                 res.status, res.score, res.severity = "scored", verdict.score, verdict.severity
                 res.explanation = verdict.explanation

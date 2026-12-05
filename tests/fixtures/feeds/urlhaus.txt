@@ -1,0 +1,5 @@
+################################################################
+# abuse.ch URLhaus recent URLs (hand-written test fixture)     #
+################################################################
+http://malware.example.test/payload.exe
+https://phish.example.net/login

@@ -1,0 +1,9 @@
+################################################################
+# abuse.ch Feodo Tracker Botnet C2 IP Blocklist (CSV)          #
+# (hand-written test fixture with documentation-range values)  #
+################################################################
+"first_seen_utc","dst_ip","dst_port","c2_status","last_online","malware"
+"2026-11-01 10:00:00","45.33.32.156","443","online","2026-12-01","QakBot"
+"2026-11-02 10:00:00","8.8.4.4","8080","offline","2026-11-20","Emotet"
+"2026-11-03 10:00:00","10.1.1.1","443","offline","2026-11-20","Emotet"
+"2026-11-03 10:00:00","45.33.32.156","447","online","2026-12-01","QakBot"

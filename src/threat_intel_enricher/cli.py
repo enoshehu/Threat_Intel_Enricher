@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from threat_intel_enricher import __version__, report
+from threat_intel_enricher import __version__, report, scoring
 from threat_intel_enricher.cache import DEFAULT_TTL, Cache, default_cache_path
 from threat_intel_enricher.enricher import Enricher
 from threat_intel_enricher.ioc import IOC, classify
@@ -46,7 +46,8 @@ def cmd_enrich(args: argparse.Namespace) -> int:
         return 2
 
     cache = None if args.no_cache else Cache(args.cache or default_cache_path(), ttl=args.cache_ttl)
-    results = Enricher(sources, cache=cache, workers=args.workers).enrich(iocs)
+    config = scoring.ScoringConfig(strategy=args.strategy)
+    results = Enricher(sources, cache=cache, workers=args.workers, config=config).enrich(iocs)
 
     report.print_console(results, sys.stdout, verbose=args.verbose)
     if args.output:
@@ -80,9 +81,124 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--cache", help="cache file (default: ~/.cache/threat-intel-enricher)")
     p.add_argument("--cache-ttl", type=int, default=DEFAULT_TTL, help="seconds (default 1 day)")
     p.add_argument("--no-cache", action="store_true", help="always query the APIs")
-    p.add_argument("-v", "--verbose", action="store_true", help="show every detail")
+    p.add_argument("--strategy", choices=scoring.STRATEGIES, default="noisy_or",
+                   help="how source signals combine (default noisy_or)")
+    p.add_argument("-v", "--verbose", action="store_true",
+                   help="show every source detail and why each score is what it is")
     p.set_defaults(func=cmd_enrich)
+
+    add_eval_parser(sub)
     return parser
+
+
+def cmd_eval_fetch(args: argparse.Namespace) -> int:
+    import requests
+
+    from threat_intel_enricher.evaluation.dataset import FEEDS, download
+
+    failed = 0
+    for name in args.feeds or list(FEEDS):
+        try:
+            path = download(FEEDS[name], Path(args.out))
+            print(f"{name}: saved {path}")
+        except (OSError, RuntimeError, requests.RequestException) as exc:
+            print(f"{name}: failed: {exc}", file=sys.stderr)
+            failed += 1
+    return 1 if failed else 0
+
+
+def cmd_eval_build(args: argparse.Namespace) -> int:
+    from threat_intel_enricher.evaluation import dataset
+
+    raw_dir = Path(args.raw_dir)
+    raw = {}
+    for name in dataset.FEEDS:
+        matches = sorted(raw_dir.glob(f"{name}.*"))
+        if matches:
+            raw[name] = matches[0]
+    extra = []
+    for spec in args.extra or []:
+        path, label, source = spec.rsplit(":", 2)
+        extra.append((Path(path), label, source))
+    if not raw and not extra:
+        print(f"error: no feed files in {raw_dir}; run 'eval fetch' first", file=sys.stderr)
+        return 2
+    rows = dataset.build(raw, args.per_source, seed=args.seed, extra=extra)
+    meta = {"seed": args.seed, "per_source": args.per_source,
+            "feeds": {n: dataset.FEEDS[n].url for n in raw},
+            "extra": [str(p) for p, _, _ in extra]}
+    dataset.write(rows, Path(args.output), meta)
+    print(f"wrote {len(rows)} rows to {args.output}")
+    return 0
+
+
+def cmd_eval_collect(args: argparse.Namespace) -> int:
+    from threat_intel_enricher.evaluation import dataset, run
+
+    sources, missing = sources_from_env()
+    for name in missing:
+        print(f"warning: {name} skipped, set {KEY_ENV_VARS[name]} to enable it", file=sys.stderr)
+    if not sources:
+        print("error: no API keys set", file=sys.stderr)
+        return 2
+    rows = dataset.read(Path(args.dataset))
+    cache = Cache(args.cache or default_cache_path(), ttl=args.cache_ttl)
+    enricher = Enricher(sources, cache=cache, workers=args.workers)
+    added = run.collect(rows, enricher, Path(args.output),
+                        progress=lambda d, t: print(f"  {d}/{t}", file=sys.stderr))
+    print(f"collected {added} new rows into {args.output}")
+    return 0
+
+
+def cmd_eval_score(args: argparse.Namespace) -> int:
+    from threat_intel_enricher.evaluation import run
+
+    cfg = scoring.ScoringConfig(strategy=args.strategy)
+    text = run.to_markdown(run.report(Path(args.results), cfg, max_fpr=args.max_fpr))
+    if args.output:
+        Path(args.output).write_text(text)
+        print(f"wrote {args.output}")
+    else:
+        print(text)
+    return 0
+
+
+def add_eval_parser(sub: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
+    from threat_intel_enricher.evaluation.dataset import FEEDS
+
+    ev = sub.add_parser("eval", help="measure scoring accuracy on labelled data")
+    esub = ev.add_subparsers(dest="eval_command", required=True)
+
+    p = esub.add_parser("fetch", help="download the public label feeds")
+    p.add_argument("--out", default="data/eval/raw", help="directory (default data/eval/raw)")
+    p.add_argument("--feeds", nargs="*", choices=list(FEEDS), help="subset of feeds")
+    p.set_defaults(func=cmd_eval_fetch)
+
+    p = esub.add_parser("build", help="sample a frozen labelled dataset from the feeds")
+    p.add_argument("--raw-dir", default="data/eval/raw")
+    p.add_argument("--per-source", type=int, default=100, help="IOCs per feed (default 100)")
+    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--extra", action="append", metavar="FILE:LABEL:NAME",
+                   help="extra labelled file, e.g. clean_hashes.txt:benign:own-software")
+    p.add_argument("-o", "--output", default="data/eval/labeled.csv")
+    p.set_defaults(func=cmd_eval_build)
+
+    p = esub.add_parser("collect", help="look up every dataset row (slow, resumable)")
+    p.add_argument("dataset")
+    p.add_argument("-o", "--output", default="data/eval/results.jsonl")
+    p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--cache")
+    p.add_argument("--cache-ttl", type=int, default=30 * 24 * 3600,
+                   help="seconds (default 30 days, so a long collection never re-queries)")
+    p.set_defaults(func=cmd_eval_collect)
+
+    p = esub.add_parser("score", help="compute precision/recall from collected answers")
+    p.add_argument("results")
+    p.add_argument("--strategy", choices=scoring.STRATEGIES, default="noisy_or")
+    p.add_argument("--max-fpr", type=float, default=0.01,
+                   help="false-positive budget for the headline number (default 0.01)")
+    p.add_argument("-o", "--output", help="write markdown here instead of stdout")
+    p.set_defaults(func=cmd_eval_score)
 
 
 def main(argv: list[str] | None = None) -> int:
