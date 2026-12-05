@@ -9,25 +9,41 @@ from pathlib import Path
 from threat_intel_enricher import __version__, report, scoring
 from threat_intel_enricher.cache import DEFAULT_TTL, Cache, default_cache_path
 from threat_intel_enricher.enricher import Enricher
-from threat_intel_enricher.ioc import IOC, classify
+from threat_intel_enricher.extract import extract_file, extract_text
+from threat_intel_enricher.ioc import IOC
 from threat_intel_enricher.sources import KEY_ENV_VARS, SOURCE_CLASSES, sources_from_env
 
 
-def read_iocs(paths: list[str]) -> list[IOC]:
-    """One IOC per line; blank lines and lines starting with # are ignored."""
+def read_iocs(paths: list[str], keep_ambiguous: bool = False) -> list[IOC]:
+    """Extract IOCs from every input (lists, free text, .eml, .pdf, .html), deduplicated."""
     seen: set[tuple[str, str]] = set()
     iocs: list[IOC] = []
     for path in paths:
-        text = sys.stdin.read() if path == "-" else Path(path).read_text(errors="replace")
-        for line in text.splitlines():
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-            ioc = classify(line)
+        if path == "-":
+            found = extract_text(sys.stdin.read(), keep_ambiguous=keep_ambiguous)
+        else:
+            found = extract_file(Path(path), keep_ambiguous=keep_ambiguous)
+        if found.dropped_ambiguous:
+            print(f"note: {path}: skipped {len(found.dropped_ambiguous)} name(s) that may be "
+                  f"files, not domains ({', '.join(found.dropped_ambiguous[:5])}). Defang them "
+                  "or use --keep-ambiguous to include them.", file=sys.stderr)
+        for ioc in found.iocs:
             if (ioc.type.value, ioc.value) not in seen:
                 seen.add((ioc.type.value, ioc.value))
                 iocs.append(ioc)
     return iocs
+
+
+def cmd_extract(args: argparse.Namespace) -> int:
+    try:
+        iocs = read_iocs(args.inputs, args.keep_ambiguous)
+    except (OSError, RuntimeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    for ioc in iocs:
+        note = f"  # {ioc.note}" if ioc.note else ""
+        print(f"{ioc.type.value:7s} {ioc.value}{note}")
+    return 0
 
 
 def cmd_enrich(args: argparse.Namespace) -> int:
@@ -40,8 +56,8 @@ def cmd_enrich(args: argparse.Namespace) -> int:
         return 2
 
     try:
-        iocs = read_iocs(args.inputs)
-    except OSError as exc:
+        iocs = read_iocs(args.inputs, args.keep_ambiguous)
+    except (OSError, RuntimeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
@@ -72,8 +88,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
+    inputs_help = "IOC lists, alert text, reports, .eml, .pdf or .html files; - for stdin"
+    ambiguous_help = "keep names like setup.zip that may be files rather than domains"
+
+    p = sub.add_parser("extract", help="list the IOCs found in the inputs (no API keys needed)")
+    p.add_argument("inputs", nargs="+", help=inputs_help)
+    p.add_argument("--keep-ambiguous", action="store_true", help=ambiguous_help)
+    p.set_defaults(func=cmd_extract)
+
     p = sub.add_parser("enrich", help="look up and score IOCs")
-    p.add_argument("inputs", nargs="+", help="input files, or - for stdin")
+    p.add_argument("inputs", nargs="+", help=inputs_help)
+    p.add_argument("--keep-ambiguous", action="store_true", help=ambiguous_help)
     p.add_argument("-o", "--output", help="write a report file (.json or .csv)")
     p.add_argument("--format", choices=["json", "csv"], help="report format (default: from -o)")
     p.add_argument("--sources", help=f"comma-separated subset of: {', '.join(SOURCE_CLASSES)}")

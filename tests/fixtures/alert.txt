@@ -1,0 +1,6 @@
+[ALERT 4471] Outbound beacon from WS-0231 (10.20.4.31) to hxxps://update-check[.]top/gate.php?id=7
+every 60s. Resolved update-check[.]top -> 45.33.32.156, fallback C2 2a03:2880:f12f:83:face:b00c::25de.
+Dropper SHA256: 275A021BBFB6489E54D471899F7DB9D1663FC695EC2FE2A2C4538AABF651FD0F (see report.pdf
+and the analyst notes in notes.docx). Staged as setup.zip in %TEMP%; second stage invoice[.]zip.
+Ticket 12345678901234567890123456789012 opened at 12:30:45, agent v1.2.3.4.5.
+Contact soc@corp-mail.com. Also seen: evil-cdn(.)net and 999.1.1.1.

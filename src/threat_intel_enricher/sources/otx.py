@@ -15,7 +15,7 @@ from __future__ import annotations
 from collections import Counter
 from urllib.parse import quote
 
-from threat_intel_enricher.ioc import HASH_TYPES, IOC, IOCType
+from threat_intel_enricher.ioc import HASH_TYPES, IOC, IOCType, registered_domain
 from threat_intel_enricher.sources.base import Source, SourceError, SourceResult
 
 API_ROOT = "https://otx.alienvault.com/api/v1/indicators"
@@ -28,7 +28,7 @@ def section(ioc: IOC) -> str:
         return "IPv6"
     if ioc.type == IOCType.DOMAIN:
         # OTX separates registrable domains from hostnames under them.
-        return "domain" if ioc.value.count(".") == 1 else "hostname"
+        return "domain" if registered_domain(ioc.value) == ioc.value else "hostname"
     if ioc.type == IOCType.URL:
         return "url"
     if ioc.type in HASH_TYPES:

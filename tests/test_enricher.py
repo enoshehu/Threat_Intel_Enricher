@@ -31,12 +31,12 @@ VT_BAD = {"malicious": 40, "suspicious": 0, "harmless": 10, "undetected": 20}
 
 def test_statuses_and_sorting():
     src = FakeSource({"example-c2.top": VT_BAD})
-    iocs = [classify(v) for v in ["10.0.0.1", "not an ioc", "quiet.example", "example-c2.top"]]
+    iocs = [classify(v) for v in ["10.0.0.1", "not an ioc", "quiet-site.com", "example-c2.top"]]
     results = Enricher([src]).enrich(iocs)
     by_value = {r.ioc.value: r for r in results}
     assert results[0].ioc.value == "example-c2.top"
     assert by_value["example-c2.top"].status == "scored"
-    assert by_value["quiet.example"].status == "no_data"
+    assert by_value["quiet-site.com"].status == "no_data"
     assert by_value["10.0.0.1"].status == "non_routable"
     assert by_value["not an ioc"].status == "unknown"
     assert src.calls == 2  # private and unknown IOCs never leave the machine

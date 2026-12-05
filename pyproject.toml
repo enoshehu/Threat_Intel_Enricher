@@ -12,10 +12,13 @@ authors = [{ name = "Enea Shehu" }]
 requires-python = ">=3.10"
 dependencies = [
     "requests>=2.31",
+    "tldextract>=5.1",
 ]
 
 [project.optional-dependencies]
+pdf = ["pypdf>=4"]
 dev = [
+    "pypdf>=4",
     "pytest>=8",
     "responses>=0.25",
     "ruff>=0.6",
