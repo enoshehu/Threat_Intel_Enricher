@@ -1,0 +1,14 @@
+{
+  "data": {
+    "id": "example-c2.top",
+    "type": "domain",
+    "attributes": {
+      "last_analysis_date": 1764547200,
+      "last_analysis_stats": {
+        "malicious": 9, "suspicious": 2, "undetected": 25, "harmless": 58, "timeout": 0
+      },
+      "reputation": -12,
+      "tags": []
+    }
+  }
+}

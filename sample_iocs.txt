@@ -1,15 +1,22 @@
-# Suspicious IPs found in network logs
-203.0.113.66
-198.51.100.10
-10.0.0.99
-45.33.32.156
-192.168.1.50
+# Public test indicators: all of these are safe to look up.
 
-# Domains from DNS queries
-evil-c2-server.com
-suspicious-download.xyz
+# EICAR anti-virus test file (MD5, SHA1, SHA256 of the 68-byte test string)
+44d88612fea8a8f36de82e1278abb02f
+3395856ce81f2b7382dee72602f798b642f14140
+275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+
+# Google Safe Browsing's test page for malware warnings
+http://testsafebrowsing.appspot.com/s/malware.html
+
+# scanme.nmap.org: Nmap's host that you are allowed to scan, so it collects scan reports
+45.33.32.156
+scanme.nmap.org
+
+# Well-known good infrastructure
+8.8.8.8
 google.com
 
-# File hashes from endpoint scans
-d41d8cd98f00b204e9800998ecf8427e
-e99a18c428cb38d5f260853678922e03
+# Never sent to any API: private and documentation ranges
+10.0.0.99
+192.168.1.50
+203.0.113.66

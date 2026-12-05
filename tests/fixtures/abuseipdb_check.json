@@ -1,0 +1,18 @@
+{
+  "data": {
+    "ipAddress": "198.51.100.7",
+    "isPublic": true,
+    "ipVersion": 4,
+    "isWhitelisted": false,
+    "abuseConfidenceScore": 100,
+    "countryCode": "DE",
+    "usageType": "Data Center/Web Hosting/Transit",
+    "isp": "Example Hosting (made up)",
+    "domain": "example.net",
+    "hostnames": [],
+    "isTor": true,
+    "totalReports": 1520,
+    "numDistinctUsers": 310,
+    "lastReportedAt": "2026-12-01T10:00:00+00:00"
+  }
+}

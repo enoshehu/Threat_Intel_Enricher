@@ -1,0 +1,14 @@
+{
+  "indicator": "example-c2.top",
+  "type": "domain",
+  "validation": [],
+  "pulse_info": {
+    "count": 4,
+    "pulses": [
+      {"name": "Example loader campaign", "tags": ["loader", "c2"]},
+      {"name": "Weekly C2 roundup", "tags": ["C2", "cobalt strike"]},
+      {"name": "Phishing kit infra", "tags": ["phishing"]},
+      {"name": "Botnet tracker", "tags": ["c2"]}
+    ]
+  }
+}

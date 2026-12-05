@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "threat-intel-enricher"
+version = "0.2.0"
+description = "Enrich and risk-score IOCs against AbuseIPDB, VirusTotal and AlienVault OTX."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Enea Shehu" }]
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "responses>=0.25",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "types-requests",
+]
+
+[project.scripts]
+threat-intel-enricher = "threat_intel_enricher.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
