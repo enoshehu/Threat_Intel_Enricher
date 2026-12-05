@@ -119,12 +119,12 @@ def build(raw: dict[str, Path], per_source: int, seed: int = 42,
     for path, label, source in extra or []:
         if label not in ("malicious", "benign"):
             raise ValueError(f"label must be malicious or benign, got {label!r}")
-        pool = []
+        candidates: list[tuple[str, str]] = []
         for line in _read_text(path).splitlines():
             ioc = classify(line.strip())
             if line.strip() and not line.startswith("#") and ioc.routable:
-                pool.append((ioc.value, ioc.type.value))
-        for value, ioc_type in rng.sample(pool, min(per_source, len(pool))):
+                candidates.append((ioc.value, ioc.type.value))
+        for value, ioc_type in rng.sample(candidates, min(per_source, len(candidates))):
             rows.append(Row(value, ioc_type, label, source))
     return rows
 

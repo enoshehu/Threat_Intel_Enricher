@@ -27,6 +27,10 @@ addresses, so a file hash could never score above 60. A hash flagged by 45 of
      source is enough; sources that agree push the score higher.
    - `weighted_mean`: `Σ reliability × signal / Σ reliability`. Disagreeing
      sources average out.
+   With `noisy_or`, one source can never score above its own reliability
+   (AbuseIPDB or VirusTotal alone: at most 90, HIGH). CRITICAL needs at least
+   two independent sources to agree. That is deliberate: the "block
+   immediately" band should never rest on one vendor's opinion.
 5. **Allowlists cap, they don't erase.** If AbuseIPDB or OTX marks the IOC
    as known-good, the score is capped at 50 (top of LOW). Legitimate
    infrastructure such as cloud storage and URL shorteners gets abused all the

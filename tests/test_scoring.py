@@ -79,3 +79,9 @@ def test_bad_strategy_rejected():
                                         (51, "MEDIUM"), (76, "HIGH"), (91, "CRITICAL")])
 def test_bands(value, band):
     assert severity_for(value) == band
+
+
+def test_critical_needs_two_sources():
+    assert score([vt(60)], IOCType.SHA256).severity == "HIGH"
+    assert score([abuse(100)], IOCType.IPV4).severity == "HIGH"
+    assert score([abuse(100), vt(5)], IOCType.IPV4).severity == "CRITICAL"

@@ -55,12 +55,12 @@ class OTX(Source):
         pulses = pulse_info.get("pulses") or []
         tags = Counter(t.lower() for p in pulses for t in (p.get("tags") or []))
         validation = [v.get("source", "") for v in (body.get("validation") or [])]
+        pulse_count = int(pulse_info.get("count") or len(pulses))
         data = {
-            "pulse_count": int(pulse_info.get("count") or len(pulses)),
+            "pulse_count": pulse_count,
             "pulse_names": [p.get("name", "") for p in pulses[:5]],
             "tags": [t for t, _ in tags.most_common(10)],
             "allowlisted": bool(validation),
             "validation": validation,
         }
-        return SourceResult(self.name, found=data["pulse_count"] > 0 or data["allowlisted"],
-                            data=data)
+        return SourceResult(self.name, found=pulse_count > 0 or bool(validation), data=data)
