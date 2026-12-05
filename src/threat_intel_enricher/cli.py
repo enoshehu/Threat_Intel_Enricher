@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from threat_intel_enricher import __version__, report, scoring
+from threat_intel_enricher import __version__, report, scoring, stix
 from threat_intel_enricher.cache import DEFAULT_TTL, Cache, default_cache_path
 from threat_intel_enricher.enricher import Enricher
 from threat_intel_enricher.extract import extract_file, extract_text
@@ -72,6 +72,8 @@ def cmd_enrich(args: argparse.Namespace) -> int:
             text = report.to_json(results, missing)
         elif fmt == "csv":
             text = report.to_csv(results)
+        elif fmt == "stix":
+            text = stix.to_json(results, args.min_severity)
         else:
             print(f"error: unknown output format {fmt!r}", file=sys.stderr)
             return 2
@@ -99,8 +101,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("enrich", help="look up and score IOCs")
     p.add_argument("inputs", nargs="+", help=inputs_help)
     p.add_argument("--keep-ambiguous", action="store_true", help=ambiguous_help)
-    p.add_argument("-o", "--output", help="write a report file (.json or .csv)")
-    p.add_argument("--format", choices=["json", "csv"], help="report format (default: from -o)")
+    p.add_argument("-o", "--output", help="write a report file (.json, .csv or .stix)")
+    p.add_argument("--format", choices=["json", "csv", "stix"],
+                   help="report format (default: from the -o extension)")
+    p.add_argument("--min-severity", choices=scoring.SEVERITY_ORDER, default="MEDIUM",
+                   help="lowest severity exported to STIX (default MEDIUM)")
     p.add_argument("--sources", help=f"comma-separated subset of: {', '.join(SOURCE_CLASSES)}")
     p.add_argument("--workers", type=int, default=8, help="parallel lookups (default 8)")
     p.add_argument("--cache", help="cache file (default: ~/.cache/threat-intel-enricher)")
